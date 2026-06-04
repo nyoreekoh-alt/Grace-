@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy 18th Birthday, Grace 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose: #e8636a;
+    --blush: #f5b8bc;
+    --cream: #fdf6f0;
+    --gold: #c9943a;
+    --deep: #2a1a2e;
+    --petal: #fce4e6;
+  }
+
+  body {
+    background: var(--deep);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── Starfield ─── */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.9; } }
+
+  /* ─── Floating petals ─── */
+  .petal {
+    position: fixed;
+    font-size: 1.2rem;
+    pointer-events: none;
+    animation: fall linear infinite;
+    opacity: 0.7;
+    z-index: 1;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── Envelope scene ─── */
+  #envelope-scene {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+    background: radial-gradient(ellipse at center, #3d1a3a 0%, var(--deep) 70%);
+    transition: opacity 0.8s ease;
+  }
+
+  .envelope-wrap {
+    text-align: center;
+    animation: floatEnv 3s ease-in-out infinite;
+  }
+  @keyframes floatEnv {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-12px); }
+  }
+
+  .envelope {
+    width: 260px; height: 180px;
+    position: relative;
+    cursor: pointer;
+    filter: drop-shadow(0 20px 40px rgba(232, 99, 106, 0.5));
+    transition: transform 0.3s ease, filter 0.3s ease;
+  }
+  .envelope:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 25px 50px rgba(232, 99, 106, 0.7));
+  }
+
+  .env-body {
+    width: 100%; height: 100%;
+    background: linear-gradient(145deg, #f5d0d2, #f0a0a5);
+    border-radius: 6px;
+    position: absolute;
+    bottom: 0;
+    box-shadow: inset 0 -4px 10px rgba(0,0,0,0.1);
+  }
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 0;
+    border-left: 130px solid transparent;
+    border-right: 130px solid transparent;
+    border-top: 95px solid #e88a8f;
+    transform-origin: top center;
+    transition: transform 0.6s ease;
+    z-index: 3;
+  }
+  .envelope.open .env-flap {
+    transform: rotateX(180deg);
+  }
+  .env-fold {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 0;
+    border-left: 130px solid transparent;
+    border-right: 130px solid transparent;
+    border-bottom: 90px solid #d97a7f;
+    z-index: 2;
+  }
+  .env-left {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    border-top: 180px solid #e8888d;
+    border-right: 130px solid transparent;
+    z-index: 1;
+  }
+  .env-right {
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-top: 180px solid #e8888d;
+    border-left: 130px solid transparent;
+    z-index: 1;
+  }
+  .env-heart {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    z-index: 4;
+    transition: transform 0.3s ease;
+  }
+  .envelope:hover .env-heart { transform: translate(-50%, -50%) scale(1.2); }
+
+  .env-label {
+    margin-top: 24px;
+    color: var(--blush);
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.7} 50%{opacity:1} }
+  .env-sub {
+    margin-top: 8px;
+    color: rgba(245,184,188,0.5);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ─── Card ─── */
+  #card-scene {
+    display: none;
+    position: relative;
+    z-index: 5;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* Confetti burst */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: confettiFall 2.5s ease-in forwards;
+    z-index: 100;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .card-container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .card-header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+  .age-badge {
+    display: inline-block;
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--gold), #e8b86d);
+    border-radius: 50%;
+    line-height: 80px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(201, 148, 58, 0.4);
+    animation: spinIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  }
+  @keyframes spinIn {
+    from { transform: scale(0) rotate(-180deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    color: var(--cream);
+    line-height: 1.1;
+    animation: fadeUp 0.8s 0.2s both;
+  }
+  .card-title span {
+    display: block;
+    font-style: italic;
+    color: var(--blush);
+  }
+  .card-subtitle {
+    margin-top: 12px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: var(--gold);
+    animation: fadeUp 0.8s 0.4s both;
+  }
+
+  /* Photo grid */
+  .photo-section {
+    margin: 0 0 40px;
+    animation: fadeUp 0.8s 0.5s both;
+  }
+  .photo-section h3 {
+    font-family: 'Dancing Script', cursive;
+    color: var(--blush);
+    font-size: 1.4rem;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .photo-slot {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 2px dashed rgba(245,184,188,0.3);
+    display: flex;flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .photo-slot:hover {
+    border-color: var(--blush);
+    background: rgba(245,184,188,0.08);
+    transform: scale(1.03);
+  }
+  .photo-slot input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+  .photo-slot img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .photo-slot .add-icon {
+    font-size: 1.8rem;
+    margin-bottom: 4px;
+    pointer-events: none;
+  }
+  .photo-slot .add-text {
+    font-size: 0.7rem;
+    color: rgba(245,184,188,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    pointer-events: none;
+  }
+  .photo-slot.has-photo .add-icon,
+  .photo-slot.has-photo .add-text { display: none; }
+  .photo-slot.large { grid-column: span 2; aspect-ratio: 2/1; }
+
+  /* Message panels */
+  .message-panel {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(245,184,188,0.15);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.8s both;
+    backdrop-filter: blur(10px);
+  }
+  .message-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(232,99,106,0.04), transparent 60%);
+    pointer-events: none;
+  }
+  .message-panel .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: rgba(232,99,106,0.2);
+    position: absolute;
+    top: 10px; left: 20px;
+  }
+  .message-panel p {
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    line-height: 1.85;
+    color: rgba(253,246,240,0.88);
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+  }
+  .message-panel p + p { margin-top: 1.2em; }
+
+  /* Signature */
+  .signature-block {
+    text-align: right;
+    padding: 30px 36px;
+    animation: fadeUp 0.8s 0.8s both;
+  }
+  .signature-block .love-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: rgba(253,246,240,0.6);
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  .signature-block .sig-name {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.5rem;
+    color: var(--rose);
+    filter: drop-shadow(0 2px 8px rgba(232,99,106,0.3));
+  }
+  .signature-block .hearts {
+    margin-top: 6px;
+    font-size: 1.2rem;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%,100%{ transform: scale(1); }
+    50%    { transform: scale(1.15); }
+  }
+
+  /* Music button */
+  #music-btn {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--rose), #c95060);
+    border: none; border-radius: 50%;
+    color: white; font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(232,99,106,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 50;
+    display: none;
+  }
+  #music-btn:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(232,99,106,0.7); }
+  #music-btn.playing { animation: spinBeat 0.8s ease-in-out infinite alternate; }
+  @keyframes spinBeat { from{ transform: scale(1) rotate(-5deg); } to{ transform: scale(1.08) rotate(5deg); } }
+
+  /* Wish list */
+  .wishes-section {
+    margin: 0 0 24px;
+    animation: fadeUp 0.8s 0.7s both;
+  }
+  .wishes-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--blush);
+    font-size: 1.3rem;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .wishes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .wish-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(245,184,188,0.12);
+    border-radius: 14px;
+    padding: 20px 14px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+  .wish-card:hover {
+    background: rgba(232,99,106,0.08);
+    border-color: rgba(232,99,106,0.3);
+    transform: translateY(-4px);
+  }
+  .wish-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .wish-card .label {
+    font-size: 0.8rem;
+    color: rgba(245,184,188,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Interactive candles */
+  .cake-section {
+    text-align: center;
+    margin: 10px 0 30px;
+    animation: fadeUp 0.8s 0.9s both;
+  }
+  .cake-section p {
+    color: rgba(245,184,188,0.6);
+    font-size: 0.85rem;
+    margin-top: 10px;
+    font-style: italic;
+  }
+  .cake-emoji {
+    font-size: 4rem;
+    display: inline-block;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 4px 12px rgba(232,99,106,0.3));
+  }
+  .cake-emoji:hover { transform: scale(1.1); }
+  #candles-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .candle {
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+    position: relative;
+  }
+  .candle:hover { transform: scale(1.15); }
+  .candle.blown { filter: grayscale(1) brightness(0.6); }
+  #blow-msg {
+    color: var(--gold);
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    min-height: 30px;
+    transition: opacity 0.5s;
+  }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(30px); }
+  .revealed { animation: fadeUp 0.7s ease forwards; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Divider */
+  .divider {
+    text-align: center;
+    color: rgba(245,184,188,0.3);
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    margin: 10px 0;
+  }
+
+  /* Ribbon banner */
+  .ribbon {
+    background: linear-gradient(90deg, transparent, rgba(232,99,106,0.12), rgba(201,148,58,0.15), rgba(232,99,106,0.12), transparent);
+    border-top: 1px solid rgba(245,184,188,0.15);
+    border-bottom: 1px solid rgba(245,184,188,0.15);
+    padding: 14px;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    color: var(--gold);
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 30px;
+    animation: fadeUp 0.8s 0.3s both;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .message-panel { padding: 24px 20px; }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .photo-slot.large { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- Petals -->
+<div id="petals"></div>
+
+<!-- ── Envelope scene ── -->
+<div id="envelope-scene">
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope" onclick="openCard()">
+      <div class="env-body"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-fold"></div>
+      <div class="env-flap"></div>
+      <div class="env-heart">💌</div>
+    </div>
+    <div class="env-label">A letter for Grace 🌹</div>
+    <div class="env-sub">Tap to open</div>
+  </div>
+</div>
+
+<!-- ── Card scene ── -->
+<div id="card-scene">
+  <div class="card-container">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="age-badge">18</div>
+      <h1 class="card-title">Happy Birthday,<span>Grace</span></h1>
+      <p class="card-subtitle">✨ My forever favourite person ✨</p>
+    </div>
+
+    <div class="ribbon">🌸 &nbsp; Two years of magic &nbsp; 💫 &nbsp; and so many more to come &nbsp; 🌸</div>
+
+    <!-- Photos -->
+    <div class="photo-section reveal" id="s-photos">
+      <h3>📸 Our moments together</h3>
+      <div class="photo-grid">
+        <div class="photo-slot large" id="slot-0">
+          <div class="add-icon">📷</div>
+          <div class="add-text">Add a photo</div>
+          <input type="file" accept="image/*" onchange="addPhoto(this, 0)">
+        </div>
+        <div class="photo-slot" id="slot-1">
+          <div class="add-icon">📷</div>
+          <div class="add-text">Add</div>
+          <input type="file" accept="image/*" onchange="addPhoto(this, 1)">
+        </div>
+        <div class="photo-slot" id="slot-2">
+          <div class="add-icon">📷</div>
+          <div class="add-text">Add</div>
+          <input type="file" accept="image/*" onchange="addPhoto(this, 2)">
+        </div>
+        <div class="photo-slot" id="slot-3">
+          <div class="add-icon">📷</div>
+          <div class="add-text">Add</div>
+          <input type="file" accept="image/*" onchange="addPhoto(this, 3)">
+        </div>
+        <div class="photo-slot" id="slot-4">
+          <div class="add-icon">📷</div>
+          <div class="add-text">Add</div>
+          <input type="file" accept="image/*" onchange="addPhoto(this, 4)">
+        </div>
+      </div>
+    </div>
+
+    <div class="divider reveal" id="s-div1">· · · ♥ · · ·</div>
+
+    <!-- Message para 1 -->
+    <div class="message-panel reveal" id="s-p1" style="animation-delay:0.1s">
+      <div class="quote-mark">"</div>
+      <p>Happy 18th Birthday, my beautiful Grace! 🎉</p>
+      <p>Two years with you have been the most incredible, heart-expanding journey of my life. From the moment we met, you've brought so much light, laughter, and love into my world that I still catch myself smiling just thinking about you.</p>
+      <p>Turning 18 is such a special milestone — stepping into adulthood with that same radiant spirit, kindness, and strength that made me fall for you in the first place. I'm so proud of the young woman you're becoming, and even more grateful that I get to grow alongside you.</p>
+    </div>
+
+    <!-- Message para 2 -->
+    <div class="message-panel reveal" id="s-p2" style="animation-delay:0.15s">
+      <div class="quote-mark">"</div>
+      <p>Grace, you make every ordinary day feel like magic. Your smile still gives me butterflies, your voice is my favourite sound, and the way you love so deeply and honestly inspires me every single day.</p>
+      <p>These past two years haven't just been about us dating — they've been about building something real, something safe, something that feels like home. Thank you for trusting me with your heart, for all the late night talks, the silly adventures, the quiet moments where we don't even need words.</p>
+      <p>I love every version of you: the dreamer, the goofball, the deep thinker, the fiercely caring girl who lights up any room.</p>
+    </div>
+
+    <!-- Message para 3 -->
+    <div class="message-panel reveal" id="s-p3" style="animation-delay:0.2s">
+      <div class="quote-mark">"</div>
+      <p>As you blow out your candles today, I wish you everything your heart desires — endless happiness, unstoppable success in whatever you chase, adventures that thrill you, and peace that grounds you.</p>
+      <p>More than anything, I wish for us to keep writing our story together, full of more memories, more growth, more love that only gets deeper with time. You deserve the world, baby, and I'm going to spend every day trying to give you at least a little piece of it.</p>
+      <p><em>I love you more than words can say, today and always.</em> ❤️</p>
+    </div>
+
+    <div class="divider reveal" id="s-div2">· · · ♥ · · ·</div>
+
+    <!-- Wishes -->
+    <div class="wishes-section reveal" id="s-wishes">
+      <p class="wishes-title">Everything I wish for you ✨</p>
+      <div class="wishes-grid">
+        <div class="wish-card"><div class="icon">💫</div><div class="label">Endless Joy</div></div>
+        <div class="wish-card"><div class="icon">🌟</div><div class="label">Big Success</div></div>
+        <div class="wish-card"><div class="icon">🌸</div><div class="label">Inner Peace</div></div>
+        <div class="wish-card"><div class="icon">🗺️</div><div class="label">Adventure</div></div>
+        <div class="wish-card"><div class="icon">💪</div><div class="label">Strength</div></div>
+        <div class="wish-card"><div class="icon">💕</div><div class="label">Our Love</div></div>
+      </div>
+    </div>
+
+    <!-- Cake -->
+    <div class="cake-section reveal" id="s-cake">
+      <div id="candles-row"></div>
+      <div class="cake-emoji" onclick="blowAll()">🎂</div>
+      <p>Tap a candle to blow it out — or tap the cake for all at once!</p>
+      <div id="blow-msg"></div>
+    </div>
+
+    <!-- Signature -->
+    <div class="signature-block reveal" id="s-sig">
+      <div class="love-line">Yours completely,</div>
+      <div class="sig-name">Nyore</div>
+      <div class="hearts">❤️ 🥂 ✨</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Music button -->
+<button id="music-btn" onclick="toggleMusic()" title="Toggle music">🎵</button>
+
+<audio id="bg-music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/08/04/audio_2dde668d05.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ── Stars ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${1.5+Math.random()*3}s;opacity:${Math.random()}`;
+  starsEl.appendChild(s);
+}
+
+// ── Petals ──
+const petalsEl = document.getElementById('petals');
+const petalEmojis = ['🌸','🌺','🌹','✿','❀'];
+for (let i = 0; i < 12; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petalEmojis[Math.floor(Math.random()*petalEmojis.length)];
+  p.style.cssText = `left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s;font-size:${0.8+Math.random()*0.8}rem`;
+  petalsEl.appendChild(p);
+}
+
+// ── Candles ──
+const candlesRow = document.getElementById('candles-row');
+const totalCandles = 18;
+let blownCandles = 0;
+const blowMsg = document.getElementById('blow-msg');
+
+for (let i = 0; i < totalCandles; i++) {
+  const c = document.createElement('div');
+  c.className = 'candle';
+  c.textContent = '🕯️';
+  c.onclick = () => blowCandle(c);
+  candlesRow.appendChild(c);
+}
+
+function blowCandle(el) {
+  if (el.classList.contains('blown')) return;
+  el.classList.add('blown');
+  el.textContent = '🕯';
+  blownCandles++;
+  if (blownCandles === totalCandles) {
+    blowMsg.textContent = '🎉 Make a wish, my love! 🎉';
+    launchConfetti();
+  } else {
+    blowMsg.textContent = `${totalCandles - blownCandles} left to go! 💨`;
+  }
+}
+
+function blowAll() {
+  document.querySelectorAll('.candle').forEach(c => {
+    if (!c.classList.contains('blown')) blowCandle(c);
+  });
+}
+
+// ── Confetti ──
+function launchConfetti() {
+  const colors = ['#e8636a','#f5b8bc','#c9943a','#fce4e6','#a3d977','#74b9ff'];
+  for (let i = 0; i < 80; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti-piece';
+    conf.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:${-10 + Math.random()*20}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      transform:rotate(${Math.random()*360}deg);
+      animation-delay:${Math.random()*0.8}s;
+      animation-duration:${2+Math.random()*1.5}s;
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'}
+    `;
+    document.body.appendChild(conf);
+    setTimeout(() => conf.remove(), 3500);
+  }
+}
+
+// ── Open card ──
+function openCard() {
+  const env = document.getElementById('envelope');
+  env.classList.add('open');
+  launchConfetti();
+  setTimeout(() => {
+    const scene = document.getElementById('envelope-scene');
+    scene.style.opacity = '0';
+    scene.style.pointerEvents = 'none';
+    setTimeout(() => {
+      scene.style.display = 'none';
+      const card = document.getElementById('card-scene');
+      card.style.display = 'block';
+      document.getElementById('music-btn').style.display = 'flex';
+      document.getElementById('music-btn').style.alignItems = 'center';
+      document.getElementById('music-btn').style.justifyContent = 'center';
+      setupScrollReveal();
+      setTimeout(() => launchConfetti(), 400);
+    }, 800);
+  }, 600);
+}
+
+// ── Scroll reveal ──
+function setupScrollReveal() {
+  const items = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('revealed');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(el => obs.observe(el));
+}
+
+// ── Photos ──
+function addPhoto(input, idx) {
+  if (!input.files || !input.files[0]) return;
+  const slot = document.getElementById('slot-'+idx);
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const existing = slot.querySelector('img');
+    if (existing) existing.remove();
+    const img = document.createElement('img');
+    img.src = e.target.result;
+    slot.appendChild(img);
+    slot.classList.add('has-photo');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ── Music ──
+let playing = false;
+function toggleMusic() {
+  const audio = document.getElementById('bg-music');
+  const btn = document.getElementById('music-btn');
+  if (playing) {
+    audio.pause();
+    btn.textContent = '🎵';
+    btn.classList.remove('playing');
+    playing = false;
+  } else {
+    audio.play().catch(()=>{});
+    btn.textContent = '🎶';
+    btn.classList.add('playing');
+    playing = true;
+  }
+}
+</script>
+</body>
+</html>
